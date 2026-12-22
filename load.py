@@ -1,5 +1,8 @@
 import fcntl, http.client, math, random, socket, struct, sys, time
 from concurrent.futures import ThreadPoolExecutor
+from prometheus_client import Gauge, start_http_server
+start_http_server(9300)
+requested = Gauge("lab_requested_rps", "Requested rate")
 
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 src = socket.inet_ntoa(fcntl.ioctl(s.fileno(), 0x8915, struct.pack("256s", b"uesimtun0"))[20:24])
@@ -28,6 +31,7 @@ while True:
             burst, burst_end = random.randint(20, 50), time.time() + random.randint(30, 120)
     rate = 30 + 20 * math.sin(2 * math.pi * tick / period) + burst + random.randint(-5, 5)
     rate = int(max(2, min(rate, 100)))
+    requested.set(rate)
     for _ in range(rate):
         if pool._work_queue.qsize() < 100:
             pool.submit(request)

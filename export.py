@@ -1,10 +1,11 @@
 import csv, json, os, urllib.parse, urllib.request
 from datetime import datetime
 
-START = "2026-12-21T23:42:00+01:00"
-END = "2026-12-22T04:55:00+01:00"
+START = open("run2_start.txt").read().strip()
+END = datetime.now().astimezone().isoformat(timespec="seconds")
 STEP = 5
 QUERIES = {
+    "requested_rps": "lab_requested_rps",
     "app_cpu": 'rate(lab_cpu_seconds_total{name="app"}[30s])',
     "app_memory": 'lab_memory_bytes{name="app"}',
     "upf_rx_bps": 'rate(lab_rx_bytes_total{name="upf"}[30s]) * 8',
@@ -25,14 +26,14 @@ times = sorted(set.intersection(*(set(d) for d in data.values())))
 if not times:
     raise SystemExit("No data found")
 
-os.makedirs("data/run1", exist_ok=True)
-with open("data/run1/data.csv", "w", newline="") as f:
+os.makedirs("data/run2", exist_ok=True)
+with open("data/run2/data.csv", "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["timestamp", *QUERIES])
     for t in times:
         w.writerow([t, *(data[c][t] for c in QUERIES)])
 
-with open("data/run1/meta.json", "w") as f:
+with open("data/run2/meta.json", "w") as f:
     json.dump({"scenario": "baseline", "ues": 1, "cpu_limit": 1, "pbkdf2_iterations": 60000,
                "step_seconds": STEP, "start": START, "end": END, "queries": QUERIES}, f, indent=2)
 
