@@ -8,12 +8,13 @@ kubectl delete hpa app --ignore-not-found
 kubectl scale deployment app --replicas=1
 sleep 30
 [ $MODE = reactive ] && kubectl apply -f k8s/hpa.yaml
+[ $MODE = fixed2 ] && kubectl scale deployment app --replicas=2 && sleep 30
 NODE_IP=$(docker inspect -f '{{(index .NetworkSettings.Networks "docker_open5gs_default").IPAddress}}' k3d-lab-server-0)
 docker run -d --name loadgen --network container:nr_ue \
-  -v $PWD/load.py:/load.py lab-exporter python -u /load.py $NODE_IP 30080 $2
+  -v $PWD/load/load.py:/load.py lab-exporter python -u /load.py $NODE_IP 30080 $2
 SCALER=
-if [ $MODE != reactive ]; then
-  .venv/bin/python scaler.py $MODE $OUT/scaler.csv > $OUT/scaler.log 2>&1 &
+if [ $MODE = current ] || [ $MODE = forecast ]; then
+  PYTHONPATH=ml .venv/bin/python scaling/scaler.py $MODE $OUT/scaler.csv > $OUT/scaler.log 2>&1 &
   SCALER=$!
 fi
 echo "timestamp,ready_replicas,cpu_millicores" > $OUT/cluster.csv

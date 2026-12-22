@@ -1,0 +1,27 @@
+diff --git a/metrics/prometheus.yml b/metrics/prometheus.yml
+index 5be7985..931c84e 100644
+--- a/metrics/prometheus.yml
++++ b/metrics/prometheus.yml
+@@ -26,3 +26,9 @@ scrape_configs:
+   - job_name: 'hss'
+     static_configs:
+       - targets: ['HSS_IP:9091']
++  - job_name: 'containers'
++    static_configs:
++      - targets: ['exporter:9200']
++  - job_name: 'loadgen'
++    static_configs:
++      - targets: ['nr_ue:9300']
+diff --git a/ueransim/ueransim-ue.yaml b/ueransim/ueransim-ue.yaml
+index e58f450..da4fc2a 100644
+--- a/ueransim/ueransim-ue.yaml
++++ b/ueransim/ueransim-ue.yaml
+@@ -10,7 +10,7 @@ key: 'UE1_KI'
+ # Operator code (OP or OPC) of the UE
+ op: 'UE1_OP'
+ # This value specifies the OP type and it can be either 'OP' or 'OPC'
+-opType: 'OP'
++opType: 'OPC'
+ # Authentication Management Field (AMF) value
+ amf: 'UE1_AMF'
+ # IMEI number of the device. It is used if no SUPI is provided

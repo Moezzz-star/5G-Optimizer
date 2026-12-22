@@ -1,0 +1,4 @@
+experiment              failed  slow 10s avg copies
+current_seed42             317         9       1.91
+forecast_seed42             77         6       1.95
+reactive_seed42           3557        24       1.77
