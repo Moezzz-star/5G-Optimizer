@@ -3,8 +3,8 @@
 OUT=data/experiments/$1
 mkdir -p $OUT
 docker rm -f loadgen >/dev/null 2>&1
-kubectl scale deployment app --replicas=1
-sleep 60
+sleep 330   # let the HPA settle
+kubectl get deploy app
 NODE_IP=$(docker inspect -f '{{(index .NetworkSettings.Networks "docker_open5gs_default").IPAddress}}' k3d-lab-server-0)
 docker run -d --name loadgen --network container:nr_ue \
   -v $PWD/load.py:/load.py lab-exporter python -u /load.py $NODE_IP 30080 $2
