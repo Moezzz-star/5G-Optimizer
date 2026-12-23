@@ -45,3 +45,30 @@ scaler reads the requested rate from the load generator, not from the app.
 
 Repeat over several seeds, multiple UEs and scenarios, anomaly detection,
 model registry and serving, 5G Core on Kubernetes.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph net[5G network - Docker Compose]
+    UE[UE + load generator] --> gNB --> UPF
+    Core[5G Core: AMF, SMF and others] -.control.- gNB
+    Core -.control.- UPF
+  end
+  subgraph k8s[Kubernetes - k3d]
+    App[App, 1 to 4 copies]
+  end
+  UPF --> App
+  Exporter[Exporter] --> Prom[Prometheus] --> Graf[Grafana]
+  Prom --> CSV[CSV dataset] --> Train[XGBoost training]
+  Train --> Scaler
+  UE -.request rate.-> Scaler
+  Scaler -->|sets copies| App
+```
+
+## Added value of the model
+
+Compare "Fast scaler + model" with "Fast scaler (no model)" for the model itself,
+and with "HPA" for the whole solution.
+
+![Comparison of scaling strategies](docs/comparison_seed42.png)
