@@ -33,7 +33,7 @@ With the 5G network and the k3d cluster running:
 | Scaler on forecast request rate | 77 | 6 | 1.95 |
 
 These are preliminary: one run each, and results vary between runs.
-Most of the gain comes from faster reaction, the rest from the forecast.
+Most of the gain comes from faster reaction.
 Two fixed copies has not been compared yet.
 
 ## Limitations
@@ -72,3 +72,16 @@ Compare "Fast scaler + model" with "Fast scaler (no model)" for the model itself
 and with "HPA" for the whole solution.
 
 ![Comparison of scaling strategies](docs/comparison_seed42.png)
+
+## With and without the model
+
+![Comparison of scaling strategies](docs/grafana_compare.png)
+
+Replayed in Grafana from recorded experiment files (seed 42, one run each),
+with all runs aligned to the same start time.
+
+- The fast scaler cut failures sharply compared with the HPA.
+- The model avoided one further overload (around minute 11) by keeping a second copy.
+- Most of the difference between 317 and 77 failures happened before the model was
+  active (it needs about 2 minutes of history), so it is not evidence for the model.
+- More runs are needed to confirm the model's added value.
