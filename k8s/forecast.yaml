@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forecast
+spec:
+  selector:
+    matchLabels: {app: forecast}
+  template:
+    metadata:
+      labels: {app: forecast}
+    spec:
+      containers:
+        - name: forecast
+          image: forecast-api:v1
+          imagePullPolicy: Never
+          ports: [{containerPort: 8000}]
+          resources:
+            requests: {cpu: 100m, memory: 200Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+          volumeMounts: [{name: model, mountPath: /model}]
+      volumes:
+        - name: model
+          configMap: {name: forecast-model}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forecast
+spec:
+  selector: {app: forecast}
+  ports: [{port: 8000, targetPort: 8000}]

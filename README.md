@@ -5,6 +5,48 @@ Predictive autoscaling for an application behind a simulated 5G network
 
     load generator -> UE -> gNB -> UPF -> app on Kubernetes <- scaler
 
+## Multi-UE scenarios: three scaling approaches
+
+10 simulated UEs, two traffic scenarios, one 10-minute run per row.
+
+| Scenario | Approach | Failed requests | Mean replicas | Worst p95 |
+|---|---|--:|--:|--:|
+| Gradual surge | Kubernetes HPA (CPU) | 408 | 1.93 | 2956 ms |
+| Gradual surge | Request-rate scaler | 45 | 1.61 | 3040 ms |
+| Gradual surge | Predictive scaler (XGBoost) | 0 | 1.62 | 234 ms |
+| Flash crowd | Kubernetes HPA (CPU) | 2479 | 2.29 | 2804 ms |
+| Flash crowd | Request-rate scaler | 110 | 2.57 | 2515 ms |
+| Flash crowd | Predictive scaler (XGBoost) | 0 | 2.58 | 1743 ms |
+
+Read this with care:
+- These are single runs, so differences can be chance.
+- Offline, the forecast was **not** more accurate than assuming traffic stays the same.
+  In these runs it added replicas a few seconds earlier. A fixed safety margin was not tested.
+- Until 2 minutes of history exist, the scaler gives the model a flat history.
+
+Run it with `bash scripts/compare.sh`, then `python3 scripts/story_dashboard.py`
+and import `docs/story.json` and `docs/live.json` into Grafana.
+
+## Model serving
+
+The forecast model is registered in MLflow and served by FastAPI on Kubernetes
+(`ml/register.py`, `serving/`, `k8s/forecast.yaml`).
+
+## Anomaly detection and alerting
+
+One UE floods the application: the detector flags it and Grafana raises an alert.
+
+![Live view of a flood](docs/alert_live.png)
+![Alert history](docs/alert_history.png)
+
+| Method | Precision | Recall | F1 | False alarms |
+|---|--:|--:|--:|--:|
+| Thresholds learned from healthy traffic (deployed) | 0.78 | 0.96 | 0.86 | 6.8% |
+| Local Outlier Factor | 0.69 | 0.96 | 0.80 | 11.0% |
+| Isolation Forest | 0.35 | 0.79 | 0.49 | 36.6% |
+
+Small test: 3 injected incidents (traffic flood and service outage).
+
 ## Layout
 
 | Folder | Content |

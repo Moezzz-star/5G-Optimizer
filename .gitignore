@@ -2,3 +2,7 @@ data/
 .venv/
 model*.json
 *.log
+build/
+mlflow.db
+mlruns/
+__pycache__/
